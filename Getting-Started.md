@@ -47,7 +47,9 @@ final class NoteEditor: StateMachineRestorable {
 
 `StateMachineRestorable` implements both `Restorable` requirements from the `stateMachine`
 property; `State` is inferred from its type. When persistence needs more than the state machine —
-extra fields, a migration — conform to `Restorable` directly and write the two methods:
+extra fields, a migration — conform to `Restorable` directly and write the two methods. Keep
+`consuming` on `restore(from:)`: the history is then moved into the state machine instead of copied
+(≈30 % fewer instructions per restore, see [[Performance]]):
 
 ```swift
 @MainActor
@@ -58,7 +60,7 @@ final class NoteEditor: Restorable {
         stateMachine.persistedHistory()
     }
 
-    func restore(from history: PersistedHistory<NoteState>) {
+    func restore(from history: consuming PersistedHistory<NoteState>) {
         stateMachine.restore(from: history)
     }
 }

@@ -17,6 +17,11 @@ file system, the controller runs a few times per session.
 `consuming`, and the state machine moves states between `current` and the stacks with `swap` — no
 copy, no destroy.
 
+`Restorable.restore(from:)` takes its history `consuming` too (since 1.4.0). The
+`StateMachineRestorable` default passes it on as its last use, so a restore moves the history from
+the store all the way into the stacks. A hand-written implementation gets the same by writing
+`consuming` on its parameter; without it, it still conforms but copies the history once.
+
 Pass a value as its last use (a fresh value, a local you don't touch afterwards) and it is moved in
 for free; a caller that keeps using its value gets exactly the one copy it needs.
 
@@ -36,6 +41,14 @@ noise.
 | apply / undo / redo | ≈346 M | ≈39 M (−89 %) |
 | `persistedHistory()` → `restore(from:)` | ≈183 M | ≈18 M (−90 %) |
 | stack push, stack init, store save + load | — | within noise |
+
+Through `Restorable` (`StateMachineRestorablePerformanceTests`, same workload as the round trip):
+
+| Implementation | Instructions |
+|---|---|
+| `StateMachineRestorable` default | ≈17.7 M |
+| hand-written, `consuming` parameter | ≈17.7 M |
+| hand-written, borrowed parameter | ≈25 M (+41 %) |
 
 Ownership alone took the restore path to ≈73 M; specialization did the rest, and nearly all of the
 apply/undo/redo gain.

@@ -6,7 +6,7 @@ Swift Package Manager, in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/CodebyCR/RestoreKit", from: "1.3.0")
+    .package(url: "https://github.com/CodebyCR/RestoreKit", from: "1.4.0")
 ],
 targets: [
     .target(name: "MyApp", dependencies: ["RestoreKit"])

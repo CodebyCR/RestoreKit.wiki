@@ -36,11 +36,29 @@ swift test -c release --filter RestoreKitPerformanceTests
 Compare **instructions retired** first — far more stable than wall time. Treat changes below 2 % as
 noise.
 
-| Path | 1.1.0 | 1.2.0 |
-|---|---|---|
-| apply / undo / redo | ≈346 M | ≈39 M (−89 %) |
-| `persistedHistory()` → `restore(from:)` | ≈183 M | ≈18 M (−90 %) |
-| stack push, stack init, store save + load | — | within noise |
+Instructions retired per test (release build, Apple Silicon, Swift 6.4). One row per release — add
+a row for each new version:
+
+| Version | apply / undo / redo | history round trip | round trip via `StateMachineRestorable` | stack push (capacity 10) | stack push (capacity 1 000) | stack init | store save + load |
+|---|---|---|---|---|---|---|---|
+| 1.1.0 | ≈346 M | ≈183 M | n/a | — | — | — | — |
+| 1.2.0 | ≈39 M | ≈18 M | n/a | ≈79 M | ≈123 M | ≈9 M | ≈1.77 G |
+| 1.3.0 | ≈39 M | ≈18 M | ≈25 M | ≈79 M | ≈123 M | ≈9 M | ≈1.77 G |
+| 1.4.0 | ≈39 M | ≈18 M | ≈18 M | ≈79 M | ≈123 M | ≈9 M | ≈1.78 G |
+
+— not measured · n/a not in that version
+
+| Column | Test |
+|---|---|
+| apply / undo / redo | `testApplyUndoRedo` |
+| history round trip | `testPersistedHistoryRoundTrip` |
+| round trip via `StateMachineRestorable` | `testDefaultRoundTrip` |
+| stack push (capacity 10 / 1 000) | `testStackPushBeyondCapacity` / `testStackPushBeyondLargeCapacity` |
+| stack init | `testStackInitFromElementsWithinCapacity` |
+| store save + load | `testStoreSaveAndLoad` |
+
+1.2.0 cut apply/undo/redo by 89 % and the round trip by 90 %. 1.4.0 moves the history through
+`Restorable.restore(from:)` instead of copying it: −29 % for a restore through `Restorable`.
 
 Through `Restorable` (`StateMachineRestorablePerformanceTests`, same workload as the round trip):
 

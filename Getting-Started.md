@@ -15,8 +15,7 @@ targets: [
 
 In Xcode: **File → Add Package Dependencies…** → `https://github.com/CodebyCR/RestoreKit`.
 
-Requirements: iOS / iPadOS 17, macOS 14, Swift 6 tools. visionOS builds by default. No third-party
-dependencies.
+Requirements: iOS / iPadOS 17, macOS 14, visionOS 1, Swift 6 tools. No third-party dependencies.
 
 ## 1. Pick the shape of your state
 

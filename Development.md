@@ -17,11 +17,19 @@ xcodebuild build -scheme RestoreKit -destination 'generic/platform=iOS'
 | Job | Steps |
 |---|---|
 | Lint & Format | SwiftLint (strict, inline annotations), swift-format check |
-| Build & Test (macOS) | build, tests with coverage (summary in the job), performance suite in release |
+| Build & Test (macOS) | build with warnings as errors, tests with coverage (summary in the job), performance suite in release |
 | Build (iOS) | `xcodebuild` for a generic iOS device |
 
 `main` is protected: changes go through a pull request, all three jobs must pass and the branch must
 be up to date.
+
+## Compiler settings
+
+`Package.swift` uses Swift 6 language mode — complete strict-concurrency checking — and enables
+`ExistentialAny` and `InternalImportsByDefault` on every target. Default `MainActor` isolation is
+deliberately off: the store, the stacks and the value types must stay usable off the main actor.
+Cross-module optimization isn't set in the manifest (it would need `unsafeFlags`, which SwiftPM
+refuses for dependencies); the hot paths are `@inlinable` instead.
 
 ## Style
 

@@ -4,6 +4,7 @@
 - [[Getting Started]]
 - [[Architecture]]
 - [[History Capacity]]
+- [[Checkpoints and Slots]]
 - [[Restore Strategies]]
 - [[Restorable Controller]]
 

@@ -8,6 +8,7 @@ or kept in `RestorableController.lastError` — and logged to the unified log un
 |---|---|
 | `Store` | File operations: a failed save or delete, a file that could not be read or decoded |
 | `Controller` | Decisions: restored, started fresh and why, saving suspended, a skipped save |
+| `History` | Checkpoints, snapshots, slots: a refused checkpoint, a part kept encoded at launch that did not decode when needed |
 
 Error domain and code are `.public`; descriptions and file names are `.private`.
 

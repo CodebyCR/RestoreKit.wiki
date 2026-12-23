@@ -178,8 +178,10 @@ games.activate(level.saveSlot)
 games.reset(level.saveSlot)
 ```
 
-Two processes or two devices writing the same file are not covered yet: the last save of the whole
-file wins. See [[Open Questions]].
+Two processes or two devices writing the same file merge slot by slot since 1.7.0: each slot keeps
+its later change (`changedAt`). Whether the file is shared through iCloud is the app's choice
+(`RestorableController(…, sync: .iCloud(containerIdentifier:))`). Details:
+[Several processes, several devices](https://codebycr.github.io/RestoreKit/documentation/restorekit/syncandmerging/).
 
 ## Memory
 

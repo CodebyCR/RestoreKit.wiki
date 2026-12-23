@@ -11,6 +11,8 @@ scene ID, or a merge format of its own.
 [[History Capacity]] lets an app resize the stacks at runtime. A built-in reaction to memory
 warnings — dropping the oldest states automatically when memory runs low — would build on that.
 
-- **Two processes or devices on one file.** Several windows of one process share one `StateSlots`
-  and are covered. Two processes, or two devices through iCloud, writing the same file are not: the
-  last save of the whole file wins. Planned: merge per slot, the later state of each slot wins.
+- **Merging inside one slot.** Since 1.7.0 two processes or devices writing one file merge slot by
+  slot, the later change winning ([#27](https://github.com/CodebyCR/RestoreKit/issues/27)). When
+  both changed the *same* slot, the later one wins whole; merging the two edits is not planned.
+- **Live updates from another device.** A change made elsewhere arrives with the next restore, not
+  while the app is open (no `NSFilePresenter` / `NSMetadataQuery` yet).

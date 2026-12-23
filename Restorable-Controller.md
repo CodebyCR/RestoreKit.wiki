@@ -39,6 +39,18 @@ let controller = RestorableController(
 | `phasesThatTriggerSave:` | Which phases save (default `[.background, .inactive]`). |
 | `phasesThatTriggerRestore:` | Which phases restore (default `[.active]`). `[]` restores only through the explicit `restoreIfAvailable()` at launch — for state that lives on in memory while the app is in the background (a running game). |
 | `waitsForRestoreBeforeSaving:` | Closes the launch race: a save landing before the first `restoreIfAvailable()` finished would write the still-empty state over the file. `hasRestored` tells when that restore is done. Off by default. |
+| `sync:` | `.deviceOnly` (default): the file stays at `fileURL`. `.iCloud(containerIdentifier:)`: the file lives in the app's iCloud container, with a copy at `fileURL`; needs the iCloud capability with iCloud Documents. Without iCloud it works as `.deviceOnly` and logs it. |
+
+## Several processes, several devices
+
+Every save merges with the file slot by slot (since 1.7.0): when another process (the same Mac app
+opened twice) or another device wrote it in between, each slot keeps its later change. A slot's
+`changedAt` moves only when its content changed, so saving a slot unchanged never wins over a real
+change elsewhere. Two edits of the *same* slot are not combined — the later one wins whole.
+
+A change made on another device arrives with the next restore, not while the app stays open; with
+`phasesThatTriggerRestore: []` that is the next launch. Details:
+[Several processes, several devices](https://codebycr.github.io/RestoreKit/documentation/restorekit/syncandmerging).
 
 ## Tasks
 

@@ -6,7 +6,7 @@ Swift Package Manager, in `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/CodebyCR/RestoreKit", from: "1.4.0")
+    .package(url: "https://github.com/CodebyCR/RestoreKit", from: "1.7.0")
 ],
 targets: [
     .target(name: "MyApp", dependencies: ["RestoreKit"])
@@ -15,15 +15,18 @@ targets: [
 
 In Xcode: **File → Add Package Dependencies…** → `https://github.com/CodebyCR/RestoreKit`.
 
-Requirements: iOS / iPadOS 17, macOS 14, visionOS 1, Swift 6 tools. No third-party dependencies.
+Requirements: iOS / iPadOS 17, macOS 14, visionOS 1, Linux or Android, Swift 6 tools. No third-party
+dependencies.
 
 ## 1. Pick the shape of your state
 
 - **With undo/redo** — keep a `RestorableStateMachine<State>` and forward to it. `State` should be
-  a small value snapshot (IDs, indices, paths), not the underlying data: every entry on the stacks
+  a small value snapshot (IDs, indices, paths), not the underlying data: every entry in the history
   is a whole `State`.
-- **Without undo/redo** (a game, settings, a draft) — persist
-  `PersistedHistory(current: state, undoStack: [], redoStack: [])` and only read `history.current`.
+- **Without undo/redo** (a game, settings, a draft) — the same machine with `capacity: .fixed(1)`;
+  read `current`.
+- **Several states side by side** (A/B, save games, one per window) — `StateSlots`, see
+  [[Checkpoints and Slots]].
 
 ## 2. Make it `Restorable`
 
@@ -89,8 +92,8 @@ struct RootView: View {
 }
 ```
 
-The controller saves on `.background` / `.inactive` and restores on `.active`. Options are on
-[[Restorable Controller]].
+The controller saves on `.background` / `.inactive` and restores on `.active`. Options — including
+`sync: .iCloud()` to share the file between the user's devices — are on [[Restorable Controller]].
 
 ## Without the controller
 

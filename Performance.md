@@ -2,7 +2,7 @@
 
 ## Specialization across the module boundary
 
-The hot paths of `UndoRedoStack`, `RestorableStateMachine` and `PersistedHistory.init` are
+The hot paths of `HistoryRing`, `RestorableStateMachine` and `PersistedHistory.init` are
 `@inlinable`: your app's module specializes them for its own `State` instead of calling a generic
 implementation, where every copy, move and destroy of a `State` is a runtime call through its type
 metadata. Their storage is `@usableFromInline internal` for that — still not public API.
@@ -12,10 +12,10 @@ file system, the controller runs a few times per session.
 
 ## Ownership
 
-`UndoRedoStack.push(_:)`, `RestorableStateMachine.apply(_:)`, `restore(from:)`,
-`setCurrentWithoutHistory(_:)` and `UndoRedoStack.init(capacity:elements:)` take their argument
-`consuming`, and the state machine moves states between `current` and the stacks with `swap` — no
-copy, no destroy.
+`RestorableStateMachine.apply(_:)`, `restore(from:)`, `setCurrentWithoutHistory(_:)` and the ring's
+`apply(_:)` and `init(current:undo:redo:capacity:)` take their argument `consuming`, and arrays are
+moved out of a consumed history with `swap` — no copy, no destroy. (Until 1.4.0 the same held for
+the two `UndoRedoStack`s the ring replaced.)
 
 `Restorable.restore(from:)` takes its history `consuming` too (since 1.4.0). The
 `StateMachineRestorable` default passes it on as its last use, so a restore moves the history from

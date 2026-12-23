@@ -19,9 +19,17 @@ xcodebuild build -scheme RestoreKit -destination 'generic/platform=iOS'
 | Lint & Format | SwiftLint (strict, inline annotations), swift-format check |
 | Build & Test (macOS) | build with warnings as errors, tests with coverage (summary in the job), performance suite in release |
 | Build (iOS) | `xcodebuild` for a generic iOS device |
+| Build & Test (Linux, Swift 6.0 / 6.2) | build with warnings as errors, tests |
+| Build & Test (Android) | cross-compiles with the Swift SDK for Android, tests on an emulator |
 
-`main` is protected: changes go through a pull request, all three jobs must pass and the branch must
-be up to date.
+`.github/workflows/docs.yml` builds the DocC catalog (documentation warnings fail it) on every pull
+request and deploys it to GitHub Pages from `main`.
+
+`main` is protected: changes go through a pull request, *Lint & Format*, *Build & Test (macOS)* and
+*Build (iOS)* must pass, and the branch must be up to date.
+
+Everything on GitHub — issues, pull requests, reviews, commit messages, release notes, this wiki —
+is written in English.
 
 ## Compiler settings
 

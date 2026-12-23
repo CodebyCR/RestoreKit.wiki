@@ -127,14 +127,12 @@ the other slots beside it. So they read each other.
 | `RestorableStateMachine`, any version | slot A, active, with undo/redo and checkpoints; the other slots keep their state | as always |
 | `StateSlots` | every slot | the active slot, also in RestoreKit 1.4 and earlier |
 
-Moving an app to slots needs no migration: point an `AtomicJSONFileStore<PersistedSlots<State>>` at
-the existing file.
+Moving an app to slots needs no migration: point a `RestorableController` for the slots at the
+existing file.
 
 ```swift
-let store = AtomicJSONFileStore<PersistedSlots<Params>>(fileURL: existingFile)
-if case .restore(let saved) = await store.load(using: .setAndForget) {
-    slots.restore(from: saved)
-}
+let controller = RestorableController(target: slots, fileURL: existingFile)
+await controller.restoreIfAvailable()   // the old history comes back as slot A
 ```
 
 The way back loses data only on saving: once a slots file read as a single history is saved again,
@@ -146,7 +144,42 @@ Several separate history files can become the slots of one:
 slots.restore(from: PersistedSlots(slots: [historyA, historyB], activeIndex: 0))
 ```
 
-`RestorableController` persists a single history. An app with slots calls the store itself.
+### Saving slots
+
+`StateSlots` is a `Restorable` itself (it writes `PersistedSlots`), so the same
+`RestorableController` saves and restores it — same strategy, phases, `waitsForRestoreBeforeSaving`
+and `isSavingSuspended`. See [[Restorable Controller]].
+
+### Live slots: save games and windows
+
+A slot gets its machine the first time it is used (`active`, `machine(at:)`, `copyActive(to:)`) and
+keeps it until the process ends. A slot nobody opened holds only what was saved for it — still
+encoded with `.onDemand` — and costs no machine and no history ring.
+
+| Situation | Live slots |
+|---|---|
+| Save games, one played at a time | 1 |
+| A/B comparison | 2 |
+| Two windows, each on its own slot | 2 |
+
+`activeIndex` is the slot in focus, written at the top of the file. Every slot is reachable through
+`machine(at:)`, so each window keeps its own index; two windows on the same slot share its machine.
+`reset(_:)` empties a slot (new game): back to `initial`, no history, not an undo step.
+
+Save games map the app's keys to slot indices — the index is part of the file format: never reorder,
+add new slots at the end.
+
+```swift
+extension Level { var saveSlot: Int { rawValue - 1 } }
+
+let games = StateSlots(initial: Board.empty, count: 4, capacity: .fixed(1))
+games.machine(at: level.saveSlot).apply(board)
+games.activate(level.saveSlot)
+games.reset(level.saveSlot)
+```
+
+Two processes or two devices writing the same file are not covered yet: the last save of the whole
+file wins. See [[Open Questions]].
 
 ## Memory
 
@@ -157,7 +190,7 @@ Every entry is a whole `State`. Per machine, at most:
 ```
 
 states — more checkpoints only if a restored file brought more. `StateSlots` multiplies that by its
-slot count, so size a slot's `capacity` for it; a slot often needs a shorter history than a document.
+number of live slots, so size a slot's `capacity` for it; a save game often needs a short history.
 Multiply by the measured size of a `State` for the budget (see [[History Capacity]]). With
 `.onDemand`, kept states and inactive slots from disk take no memory until they are used.
 

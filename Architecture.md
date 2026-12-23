@@ -19,7 +19,8 @@
 | `RestoreStrategy<State>` | Turns a `LoadResult` into a `RestoreDecision` — see [[Restore Strategies]]. |
 | `Restorable` | `@MainActor` protocol your view model implements: hand out a `PersistedHistory`, accept one back. Usually two lines forwarding to a `RestorableStateMachine`. |
 | `StateMachineRestorable` | A `Restorable` whose persistence is exactly its `stateMachine` property — both requirements come as `@inlinable` defaults. |
-| `RestorableController<Target>` | Connects a `Restorable` to scene-phase changes — see [[Restorable Controller]]. |
+| `RestorableController<Target>` | Connects a `Restorable` — a single history or slots — to scene-phase changes — see [[Restorable Controller]]. |
+| `StateSlots<State>` / `PersistedSlots<State>` | Several live states (A/B, save games, one per window), each with its own history; a slot gets its machine on first use — see [[Checkpoints and Slots]]. |
 | `RestorePhase` | Mirrors `ScenePhase` without importing SwiftUI, so the core builds and tests without it. `ScenePhase.asRestorePhase` bridges when SwiftUI is available. |
 
 ## Design rules

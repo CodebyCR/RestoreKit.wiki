@@ -9,6 +9,18 @@
 - keeps the last error in `lastError` — a file that did not decode still starts fresh, but its error
   stays visible, so the app can tell a first launch from lost state.
 
+## One controller for a history and for slots
+
+`Restorable` names what is written as an associated type, `Persisted`, inferred from the two methods
+and `PersistedHistory<State>` unless the target writes slots. Existing conformers name nothing.
+
+| Target | Writes |
+|---|---|
+| `StateMachineRestorable`, your own `Restorable` | `PersistedHistory<State>` |
+| `StateSlots<State>`, or your own `Restorable` around it | `PersistedSlots<State>` |
+
+Both share one file format, so switching between them keeps the file. See [[Checkpoints and Slots]].
+
 ## Options
 
 ```swift

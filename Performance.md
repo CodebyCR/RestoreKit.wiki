@@ -45,6 +45,9 @@ a row for each new version:
 | 1.2.0 | ≈39 M | ≈18 M | n/a | ≈79 M | ≈123 M | ≈9 M | ≈1.77 G |
 | 1.3.0 | ≈39 M | ≈18 M | ≈25 M | ≈79 M | ≈123 M | ≈9 M | ≈1.77 G |
 | 1.4.0 | ≈39 M | ≈18 M | ≈18 M | ≈79 M | ≈123 M | ≈9 M | ≈1.78 G |
+| 1.5.0 | ≈31 M | ≈710 M | — | n/a | n/a | n/a | — |
+| 1.6.0 | ≈31 M | ≈710 M | — | n/a | n/a | n/a | — |
+| 1.7.0 | ≈31 M | ≈713 M | ≈713 M | n/a | n/a | n/a | ≈1.83 G |
 
 — not measured · n/a not in that version
 
@@ -59,6 +62,21 @@ a row for each new version:
 
 1.2.0 cut apply/undo/redo by 89 % and the round trip by 90 %. 1.4.0 moves the history through
 `Restorable.restore(from:)` instead of copying it: −29 % for a restore through `Restorable`.
+
+Since 1.5.0 the history is a ring buffer (`HistoryRing`) instead of two stacks. `apply` on a full
+history is O(1) at any capacity, so the stack tests were replaced by tests on the ring. The history
+round trip got more expensive: `persistedHistory()` now copies the ring into two arrays instead of
+handing the stacks on, about 35 k instructions per round trip of 200 states. That is microseconds per
+save, small next to JSON (store save + load), and the price of the O(1) `apply`.
+
+Tests since 1.5.0 / 1.7.0 (1.7.0 numbers):
+
+| Test | Measures | Instructions |
+|---|---|---|
+| `testApplyBeyondCapacity` / `testApplyBeyondLargeCapacity` | apply on a full ring, capacity 10 / 10 000 | ≈109 M / ≈109 M |
+| `testRestoreWithinCapacity` | `restore(from:)` of a history that fits | ≈436 M |
+| `testLaunchEager` / `testLaunchOnDemand` | launch with 50 checkpoints, decoded / left encoded | ≈1.76 G / ≈563 M |
+| `testControllerSave` | 10 controller saves of 4 live slots (change stamps, merge, write) | ≈909 M (≈4.4 ms per save) |
 
 Through `Restorable` (`StateMachineRestorablePerformanceTests`, same workload as the round trip):
 

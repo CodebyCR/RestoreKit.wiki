@@ -67,7 +67,9 @@ Since 1.5.0 the history is a ring buffer (`HistoryRing`) instead of two stacks. 
 history is O(1) at any capacity, so the stack tests were replaced by tests on the ring. The history
 round trip got more expensive: `persistedHistory()` now copies the ring into two arrays instead of
 handing the stacks on, about 35 k instructions per round trip of 200 states. That is microseconds per
-save, small next to JSON (store save + load), and the price of the O(1) `apply`.
+save, small next to JSON (store save + load), and the price of the O(1) `apply`. Copying contiguous
+ranges and reserving capacity were tried and gain nothing: the cost is the retain/release of every
+state, about 0.04 % of a save + load. It stays as it is ([#30](https://github.com/CodebyCR/RestoreKit/issues/30), not planned).
 
 Tests since 1.5.0 / 1.7.0 (1.7.0 numbers):
 
